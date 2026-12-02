@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Acta de reunión · Acta IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/styles.css?v=2">
+<link rel="stylesheet" href="/static/styles-v2.css?v=2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%234f46e5'/><circle cx='50' cy='42' r='16' fill='white'/><rect x='34' y='66' width='32' height='8' rx='4' fill='white'/></svg>">
+</head>
+<body class="share-body">
+<header class="share-top"><div class="brand"><div class="logo">🎙</div><div>Acta IA<small>Acta compartida</small></div></div><span id="sh-actions"></span></header>
+<main class="wrap share-wrap" id="main"><div class="empty"><div class="spinner" style="margin:auto"></div></div></main>
+<div class="player share-player" id="player" hidden>
+  <div class="row"><button class="pbtn s" onclick="A.currentTime-=10">−10</button><button class="pbtn" id="pplay" onclick="A.paused?A.play():A.pause()">▶</button><button class="pbtn s" onclick="A.currentTime+=10">+10</button>
+  <span class="ptime" id="ptime">0:00</span><input type="range" id="pseek" min="0" max="1000" value="0" style="flex:1"></div>
+  <audio id="audio" preload="metadata"></audio>
+</div>
+<script src="/static/common.js?v=2"></script>
+<script>
+const tok = location.pathname.split('/').pop(), A = document.getElementById('audio'), $ = s => document.querySelector(s);
+let D = null;
+function seek(t) { A.currentTime = Math.max(0, t - 0.3); A.play().catch(() => { }); }
+document.addEventListener('click', e => { const b = e.target.closest('button.ts'); if (b) seek(+b.dataset.t); });
+A.addEventListener('timeupdate', () => { const d = A.duration || D?.meta?.duration || 0, long = d >= 3600; $('#ptime').textContent = `${fmt(A.currentTime, long)} / ${fmt(d, long)}`; if (d) $('#pseek').value = A.currentTime / d * 1000; });
+['play', 'pause'].forEach(e => A.addEventListener(e, () => $('#pplay').textContent = A.paused ? '▶' : '❚❚'));
+$('#pseek').oninput = e => { const d = A.duration || 0; if (d) A.currentTime = e.target.value / 1000 * d; };
+(async () => {
+  const r = await fetch(`/api/share/${tok}`);
+  if (!r.ok) { $('#main').innerHTML = `<div class="card empty" style="margin-top:40px"><h2>Enlace no disponible</h2><p>Este enlace no existe, fue revocado o ha vencido.</p></div>`; return; }
+  D = await r.json(); TS_ENABLED = D.audio;
+  const m = D.meta, s = D.summary || {};
+  document.title = (s.titulo || m.title) + ' · Acta';
+  const tr = D.transcript;
+  $('#sh-actions').innerHTML = `<details class="dd"><summary class="btn sm">⬇ Descargar</summary><div class="dd-menu">
+    <div class="dd-row"><span>Acta</span><a class="btn sm" href="/api/share/${tok}/export.pdf?parts=acta">PDF</a><a class="btn sm" href="/api/share/${tok}/export.docx?parts=acta">Word</a></div>
+    ${tr ? `<div class="dd-row"><span>Acta + transcripción</span><a class="btn sm" href="/api/share/${tok}/export.pdf?parts=completo">PDF</a><a class="btn sm" href="/api/share/${tok}/export.docx?parts=completo">Word</a></div>` : ''}</div></details>`;
+  const long = (tr?.duration || m.duration || 0) >= 3600;
+  $('#main').innerHTML = `<h1 class="mtitle">${esc(s.titulo || m.title)}</h1>
+    <div class="mmeta"><span>📅 ${dateTxt(m.created)}</span><span>⏱ ${durTxt(m.duration)}</span>${D.audio ? '<span class="chip acc">▶ toca un minuto para escucharlo</span>' : ''}</div>
+    <div style="margin-top:16px">${summaryHTML(s, m)}</div>
+    ${tr ? `<details class="card" style="margin-top:16px"><summary><b>📝 Transcripción completa</b> <span class="hint">(${tr.segments.length} frases)</span></summary><div class="segs" style="margin-top:10px">
+      ${tr.segments.map(x => `<div class="seg">${tsBtn(fmt(x.start, long))}<div>${esc(x.text)}</div></div>`).join('')}</div></details>` : ''}`;
+  document.addEventListener('click', e => { document.querySelectorAll('details.dd[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
+  if (D.audio) { A.src = `/api/share/${tok}/audio`; $('#player').hidden = false; }
+})();
+</script>
+</body>
+</html>

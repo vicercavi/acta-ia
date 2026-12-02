@@ -1,0 +1,36 @@
+# Datos y secretos: NUNCA al repositorio
+.env
+deploy/.env
+data/
+grabaciones/
+resultados/
+models/
+*.log
+public_url.txt
+test_summary_*.json
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Scripts propios de la instalación original (rutas/equipos específicos)
+deploy/first_run.sh
+deploy/sync.sh
+deploy/setup_env.sh
+deploy/setup_export.sh
+deploy/start_ollama.sh
+deploy/install_ollama.sh
+deploy/install_qwen.sh
+deploy/import_win_model.sh
+deploy/win_ollama.sh
+deploy/probe.sh
+deploy/diag_live*.py
+deploy/debug_quotes.py
+deploy/test_llm.py
+
+# Editor / SO
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

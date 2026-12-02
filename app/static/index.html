@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acta IA · Asistente de Reuniones</title>
+<meta name="theme-color" content="#4f46e5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/styles.css?v=4">
+<link rel="stylesheet" href="/static/styles-v2.css?v=4">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%234f46e5'/><circle cx='50' cy='42' r='16' fill='white'/><rect x='34' y='66' width='32' height='8' rx='4' fill='white'/></svg>">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand" onclick="go('#/')">
+      <div class="logo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </div>
+      <div>Acta IA<small>Asistente de reuniones · open-weights</small></div>
+    </div>
+    <div class="side-actions">
+      <button class="btn rec" onclick="go('#/grabar')"><span class="dot"></span> Grabar reunión</button>
+      <button class="btn" onclick="go('#/subir')">⇪ Subir grabación</button>
+    </div>
+    <input class="input side-search" id="q" placeholder="Buscar reuniones…" oninput="renderList()">
+    <div class="list" id="list"></div>
+    <div class="side-foot"><span id="userbox"></span><span id="netstate">●</span><button class="btn ghost sm" onclick="toggleTheme()" title="Tema">◐</button></div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="player" id="player" hidden>
+  <div class="row">
+    <button class="pbtn s" onclick="P.skip(-10)" title="-10 s">−10</button>
+    <button class="pbtn" id="pplay" onclick="P.toggle()">▶</button>
+    <button class="pbtn s" onclick="P.skip(10)" title="+10 s">+10</button>
+    <span class="ptime" id="ptime">0:00 / 0:00</span>
+    <span class="ptopic" id="ptopic"></span>
+    <select class="speed" id="pspeed" onchange="P.a.playbackRate=+this.value">
+      <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+    </select>
+  </div>
+  <div class="track" id="ptrack"><div class="lanes" id="planes"></div><div class="fill" id="pfill"></div><div class="head" id="phead"></div></div>
+  <audio id="audio" preload="metadata"></audio>
+</div>
+<div class="side-scrim" onclick="$('#side').classList.remove('open')"></div>
+<script src="/static/common.js?v=4"></script>
+<script src="/static/recorder.js?v=4"></script>
+<script src="/static/app.js?v=4"></script>
+</body>
+</html>

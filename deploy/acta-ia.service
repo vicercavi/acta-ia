@@ -1,0 +1,20 @@
+# Servicio systemd para que Acta IA arranque solo al encender el servidor.
+# Instalar (ajustar User y rutas):
+#   sudo cp deploy/acta-ia.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now acta-ia
+#   journalctl -u acta-ia -f        # ver logs
+[Unit]
+Description=Acta IA - asistente de reuniones
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+User=USUARIO
+WorkingDirectory=/home/USUARIO/acta-ia
+Environment=FOREGROUND=1
+ExecStart=/bin/bash /home/USUARIO/acta-ia/deploy/run.sh
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
